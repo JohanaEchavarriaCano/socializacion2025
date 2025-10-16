@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MoodShare — Red Social Emocional</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #ff00cc;
+      --bg2: #3333ff;
+      --card-radius: 22px;
+      --text-light: #fff;
+      --shadow: 0 10px 25px rgba(0,0,0,0.2);
+      --accent: #00ffc3;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 1s ease;
+    }
+
+    header {
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      font-size: 2em;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+      animation: fadeIn 1.5s ease;
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    nav a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: 600;
+      background: rgba(255,255,255,0.15);
+      padding: 8px 16px;
+      border-radius: 25px;
+      transition: background 0.3s ease;
+    }
+
+    nav a:hover {
+      background: var(--accent);
+      color: #111;
+    }
+
+    .page { display: none; width: 100%; text-align: center; animation: fadeIn 1s ease; }
+    .active { display: block; }
+
+    .feed {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: nowrap;
+      padding: 20px;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      width: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      backdrop-filter: blur(12px);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      animation: floatUp 1s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    }
+
+    .emoji { font-size: 3rem; margin-bottom: 10px; }
+    .mood-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 10px; text-align: center; }
+    .photo {
+      width: 100%;
+      height: 150px;
+      border-radius: 16px;
+      background-size: cover;
+      background-position: center;
+      margin-bottom: 12px;
+      transition: transform 0.3s ease;
+    }
+    .photo:hover { transform: scale(1.05); }
+    .color-tag { width: 50px; height: 10px; border-radius: 10px; margin-bottom: 8px; }
+
+    .btn {
+      background: var(--accent);
+      border: none;
+      color: #111;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .btn:hover { background: #00e1b0; transform: translateY(-2px); }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      background: rgba(255,255,255,0.1);
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .icon {
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon:hover { transform: scale(1.2); }
+
+    .intro-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 10px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    iframe { border-radius: 20px; box-shadow: var(--shadow); max-width: 100%; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes floatUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+    .star {
+      position: fixed;
+      top: 0;
+      width: 4px;
+      height: 4px;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: fall linear infinite;
+      z-index: 0;
+    }
+    @keyframes fall { from { transform: translateY(-10px); opacity: 1; } to { transform: translateY(100vh); opacity: 0; } }
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 999;
+    }
+    .modal.show { opacity: 1; pointer-events: all; }
+
+    .modal-content {
+      background: #fff;
+      color: #111;
+      border-radius: 24px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+      padding: 30px 40px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      animation: scaleIn 0.4s ease;
+    }
+    .modal-content h2 { margin-bottom: 20px; }
+    .modal-content input, .modal-content textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-family: 'Poppins', sans-serif;
+    }
+    .thank-you { display: none; font-weight: 600; font-size: 1.1rem; color: #111; margin-top: 20px; }
+    .modal-close { position: absolute; top: 12px; right: 12px; font-size: 1.3rem; cursor: pointer; color: #555; transition: color 0.2s; }
+    .modal-close:hover { color: #111; }
+    @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+  <header>MoodShare</header>
+  <nav>
+    <a href="#" onclick="showPage('inicio')">Inicio</a>
+    <a href="#" onclick="showPage('feed')">Publicaciones</a>
+    <a href="#" onclick="showPage('draw')">Dibujar</a>
+  </nav>
+
+  <section id="inicio" class="page active">
+    <div class="intro-section">
+      <!--<h1>Bienvenido a MoodShare 🌈</h1>-->
+      <p>Una red social emocional y visual donde puedes compartir tu estado de ánimo con colores, fotos y emojis. Expresa lo que sientes en segundos y con estilo.</p>
+      
+        <iframe width="1500" height="400"
+    src="https://www.youtube.com/embed/kdNV86dFSvA?start=10&autoplay=1&mute=0"
+    title="Video de YouTube"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+      
+    </div>
+  </section>
+
+  <section id="feed" class="page">
+    <div class="feed">
+      <!-- Primera tarjeta actualizada -->
+      <div class="card" data-bg1="#ff8a00" data-bg2="#ff3d6e">
+        <div class="photo" style="background-image:url('./alegria.jpg');"></div>
+        <div class="emoji">😊</div>
+        <div class="mood-text">Feliz y motivado</div>
+        <div class="color-tag" style="background:linear-gradient(90deg,#ff8a00,#ff3d6e);"></div>
+        <button class="btn">Reaccionar</button>
+      </div>
+
+      <!-- Segunda tarjeta -->
+      <div class="card" data-bg1="#55e66b" data-bg2="#2be0a8">
+        <div class="photo" style="background-image:url('./yoga.jpg');"></div>
+        <div class="emoji">😌</div>
+        <div class="mood-text">Relajado y tranquilo</div>
+        <div class="color-tag" style="background:linear-gradient(90deg,#55e66b,#2be0a8);"></div>
+        <button class="btn">Reaccionar </button>
+      </div>
+
+      <!-- Tercera tarjeta -->
+      <div class="card" data-bg1="#9b6bff" data-bg2="#d86bff">
+        <div class="photo" style="background-image:url('./zzz.jpg');"></div>
+        <div class="emoji">😴</div>
+        <div class="mood-text">Cansado pero feliz</div>
+        <div class="color-tag" style="background:linear-gradient(90deg,#9b6bff,#d86bff);"></div>
+        <button class="btn">Reaccionar </button>
+      </div>
+
+      <!-- Cuarta tarjeta -->
+      <div class="card" data-bg1="#f4b942" data-bg2="#f49ac2">
+        <div class="photo" style="background-image:url('./tris.jpg');"></div>
+        <div class="emoji">🥺</div>
+        <div class="mood-text">Nostálgico</div>
+        <div class="color-tag" style="background:linear-gradient(90deg,#f4b942,#f49ac2);"></div>
+        <button class="btn">Reaccionar </button>
+      </div>
+    </div>
+  </section>
+
+<section id="draw" class="page">
+  <div class="intro-section">
+    <h1>Dibuja tu estado de ánimo 🎨</h1>
+    <!--<p>Usa tu mouse o tu dedo para dibujar libremente en el canvas.</p>-->
+    <div style="margin-bottom:10px;">
+      <label>Color: <input type="color" id="brushColor" value="#00ffc3"></label>
+      <label>Grosor: <input type="range" id="brushSize" min="1" max="20" value="4"></label>
+      <button class="btn" id="clearCanvas">Borrar</button>
+    </div>
+    <canvas id="drawingCanvas" width="800" height="300" style="border:2px solid #fff; border-radius:16px; touch-action: none;"></canvas>
+  </div>
+</section>
+
+
+
+  <footer>
+    <div class="icon" onclick="showPage('inicio')">🏠</div>
+    <div class="icon" onclick="showPage('feed')">😀</div>
+    <div class="icon" onclick="showPage('draw')">🎨</div>
+    <div class="icon" id="contactBtn">💬</div>
+    <div class="icon" id="userIcon">👤</div>
+  </footer>
+
+  <!-- Modales -->
+  <div id="contactModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="document.getElementById('contactModal').classList.remove('show')">&times;</span>
+      <h2>Contáctanos 💬</h2>
+      <form id="contactForm">
+        <input type="text" placeholder="Tu nombre" required>
+        <input type="email" placeholder="Tu correo" required>
+        <textarea placeholder="Tu mensaje" rows="4" required></textarea>
+        <button type="submit" class="btn">Enviar</button>
+      </form>
+      <div id="thankYouMessage" class="thank-you">✨ Gracias por tu mensaje</div>
+    </div>
+  </div>
+
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="document.getElementById('loginModal').classList.remove('show')">&times;</span>
+      <h2>Iniciar Sesión 🔑</h2>
+      <form id="loginForm">
+        <input type="text" placeholder="Usuario" required>
+        <input type="password" placeholder="Contraseña" required>
+        <button type="submit" class="btn">Entrar</button>
+      </form>
+      <div id="loginMessage" class="thank-you">✨ Sesión iniciada</div>
+    </div>
+  </div>
+
+  <script>
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    // Estrellas
+    function createStars() {
+      for (let i=0;i<30;i++){
+        const star=document.createElement('div');
+        star.classList.add('star');
+        star.style.left=Math.random()*100+'vw';
+        star.style.animationDuration=2+Math.random()*3+'s';
+        star.style.animationDelay=Math.random()*5+'s';
+        document.body.appendChild(star);
+        setTimeout(()=>star.remove(),5000);
+      }
+    }
+    setInterval(createStars,1000);
+
+    // Fondo tarjetas
+    document.querySelectorAll('.card').forEach(card=>{
+      card.addEventListener('mouseenter',()=>{document.body.style.background=`linear-gradient(135deg, ${card.dataset.bg1}, ${card.dataset.bg2})`;});
+      card.addEventListener('mouseleave',()=>{document.body.style.background='linear-gradient(135deg, var(--bg1), var(--bg2))';});
+    });
+
+    // Modal contacto
+    const contactModal=document.getElementById('contactModal');
+    const contactForm=document.getElementById('contactForm');
+    const thankYouMessage=document.getElementById('thankYouMessage');
+    document.getElementById('contactBtn').addEventListener('click',()=>contactModal.classList.add('show'));
+    contactModal.addEventListener('click',e=>{if(e.target===contactModal) contactModal.classList.remove('show');});
+    contactForm.addEventListener('submit',e=>{
+      e.preventDefault();
+      contactForm.style.display='none';
+      thankYouMessage.style.display='block';
+      setTimeout(()=>{
+        contactModal.classList.remove('show');
+        setTimeout(()=>{
+          thankYouMessage.style.display='none';
+          contactForm.style.display='block';
+          contactForm.reset();
+        },400);
+      },3000);
+    });
+
+    // Modal login
+    const loginModal=document.getElementById('loginModal');
+    const loginForm=document.getElementById('loginForm');
+    const loginMessage=document.getElementById('loginMessage');
+    const userIcon=document.getElementById('userIcon');
+    userIcon.addEventListener('click',()=>{loginModal.classList.add('show');});
+    loginModal.addEventListener('click',e=>{if(e.target===loginModal) loginModal.classList.remove('show');});
+    loginForm.addEventListener('submit',e=>{
+      e.preventDefault();
+      loginForm.style.display='none';
+      loginMessage.style.display='block';
+      setTimeout(()=>{
+        loginModal.classList.remove('show');
+        userIcon.innerHTML='<img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" width="32" style="border-radius:50%;">';
+        setTimeout(()=>{
+          loginMessage.style.display='none';
+          loginForm.style.display='block';
+          loginForm.reset();
+        },400);
+      },2000);
+    });
+
+
+// Canvas para dibujar
+const canvas = document.getElementById('drawingCanvas');
+const ctx = canvas.getContext('2d');
+let drawing = false;
+
+const brushColor = document.getElementById('brushColor');
+const brushSize = document.getElementById('brushSize');
+const clearBtn = document.getElementById('clearCanvas');
+
+canvas.addEventListener('mousedown', e => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+canvas.addEventListener('mousemove', e => { 
+  if(drawing){
+    ctx.lineTo(e.offsetX, e.offsetY);
+    ctx.strokeStyle = brushColor.value;
+    ctx.lineWidth = brushSize.value;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+});
+canvas.addEventListener('mouseup', e => { drawing = false; });
+canvas.addEventListener('mouseout', e => { drawing = false; });
+
+// Soporte táctil
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const touch = e.touches[0];
+  drawing = true;
+  ctx.beginPath();
+  ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+});
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if(drawing){
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+    ctx.strokeStyle = brushColor.value;
+    ctx.lineWidth = brushSize.value;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+});
+canvas.addEventListener('touchend', e => { drawing = false; });
+
+// Botón borrar
+clearBtn.addEventListener('click', () => { ctx.clearRect(0,0,canvas.width,canvas.height); });
+
+
+
+
+
+  </script>
+</body>
+</html>
